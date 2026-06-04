@@ -5,13 +5,17 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 
 @TeleOp
 public class FalconsTeleOp extends OpMode {
     //Initialize motors, servos, sensors, imus, etc.
     DcMotorEx motorLF, motorRF, motorLB, motorRB, arm;
     Servo claw;
+    TouchSensor upperLimit, lowerLimit;
+
 
     // The following code will run as soon as "INIT" is pressed on the Driver Station
     @Override
@@ -28,6 +32,13 @@ public class FalconsTeleOp extends OpMode {
         // Set up other motors and servos
         arm = (DcMotorEx) hardwareMap.dcMotor.get("arm");
         claw = (Servo) hardwareMap.servo.get("claw");
+
+        arm.setDirection(DcMotorSimple.Direction.REVERSE);
+
+
+        upperLimit = hardwareMap.touchSensor.get("upper_limit");
+        lowerLimit = hardwareMap.touchSensor.get("lower_limit");
+
 
         // Reverse certain drive motors so that positive power to all motors makes the robot move forwards
         // TODO: Update "Constants" with the proper directions of your drive motors
@@ -97,10 +108,10 @@ public class FalconsTeleOp extends OpMode {
 
 
         // Arm controls
-        if (gamepad1.dpad_up || gamepad1.left_bumper) {
+        if ((gamepad1.dpad_up || gamepad1.left_bumper) && !upperLimit.isPressed()) {
             // Arm moves up via dpad or bumper
             arm.setPower(1.0);
-        } else if (gamepad1.dpad_down || gamepad1.left_trigger > 0.5) {
+        } else if ((gamepad1.dpad_down || gamepad1.left_trigger > 0.5) && !lowerLimit.isPressed()) {
             // Arm moves down via dpad or trigger
             arm.setPower(-1.0);
         } else {
@@ -111,10 +122,10 @@ public class FalconsTeleOp extends OpMode {
         // Claw controls
         if (gamepad1.right_bumper) {
             // Open claw state
-            claw.setPosition(0.0);
+            claw.setPosition(0.2);
         } else {
             // Closed claw state
-            claw.setPosition(0.0);
+            claw.setPosition(0.6);
         }
 
 
